@@ -1,0 +1,73 @@
+# Builds the InkSoC desktop (the former InkOS: windows, dock, Finder; src/desktop/) into desktop/.
+# Pull requests only build and check it; main pushes commit the built desktop/ (served at /InkSoC/desktop/).
+name: desktop
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/desktop/**'
+      - '.github/workflows/desktop.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/desktop/**'
+      - '.github/workflows/desktop.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: desktop-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Build the desktop
+        run: |
+          set -o pipefail; cd src/desktop
+          bash scripts/build.sh 2>&1 | tee "$GITHUB_WORKSPACE/desktop-build.log"
+          test -f dist/index.html && test -f dist/pkg/inkos_bg.wasm
+      - name: Unit tests
+        run: set -o pipefail; cd src/desktop && node --expose-gc --test tests/unit/*.test.mjs 2>&1 | tee -a "$GITHUB_WORKSPACE/desktop-build.log" | tail -20
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo '=== SUMMARY ==='
+            if [ -f src/desktop/dist/index.html ]; then echo "OK   desktop built: $(find src/desktop/dist -type f | wc -l) files, wasm $(wc -c < src/desktop/dist/pkg/inkos_bg.wasm) bytes"; else echo "FAIL desktop build"; fi
+            grep -E '^# (pass|fail)' desktop-build.log 2>/dev/null || true
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop
+          path: src/desktop/dist
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: desktop
+          path: .desktop-dist
+      - name: Commit the built desktop
+        run: |
+          rm -rf desktop && mv .desktop-dist desktop
+          git add -A desktop
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Build desktop for ${GITHUB_SHA::7}"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done

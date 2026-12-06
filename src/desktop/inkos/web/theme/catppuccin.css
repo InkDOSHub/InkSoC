@@ -1,0 +1,691 @@
+/* InkOS Desktop theme — Catppuccin */
+:root,
+:root[data-theme="mocha"],
+:root[data-theme="dark"] {
+  --bg: #111117;
+  --bg-grad-a: #181722;
+  --bg-grad-b: #0e131d;
+  --panel: rgba(24, 24, 32, 0.84);
+  --panel-solid: #181820;
+  --surface: rgba(34, 34, 46, 0.88);
+  --surface-hover: rgba(48, 46, 62, 0.95);
+  --border: rgba(235, 189, 155, 0.16);
+  --border-strong: rgba(235, 189, 155, 0.34);
+  --text: #ece8e4;
+  --muted: #a6a1ac;
+  --accent: #e5a373;
+  --accent-soft: rgba(229, 163, 115, 0.18);
+  --accent-text: #161311;
+  --ok: #a6e3a1;
+  --warn: #f9e2af;
+  --danger: #f38ba8;
+  --shadow: 0 18px 46px rgba(0, 0, 0, 0.55);
+  color-scheme: dark;
+}
+
+:root[data-theme="latte"],
+:root[data-theme="light"] {
+  --bg: #eef1f6;
+  --bg-grad-a: #f7f4f0;
+  --bg-grad-b: #e4eaf3;
+  --panel: rgba(255, 255, 255, 0.82);
+  --panel-solid: #ffffff;
+  --surface: rgba(236, 240, 247, 0.9);
+  --surface-hover: rgba(224, 230, 240, 0.98);
+  --border: rgba(30, 35, 48, 0.14);
+  --border-strong: rgba(204, 112, 54, 0.42);
+  --text: #1c1f2a;
+  --muted: #5c6275;
+  --accent: #cc7036;
+  --accent-soft: rgba(204, 112, 54, 0.14);
+  --accent-text: #ffffff;
+  --ok: #2e8b57;
+  --warn: #b87a00;
+  --danger: #c62828;
+  --shadow: 0 16px 38px rgba(18, 22, 34, 0.16);
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+  background: radial-gradient(circle at 20% 15%, var(--bg-grad-a), transparent 55%),
+              radial-gradient(circle at 82% 85%, var(--bg-grad-b), transparent 60%),
+              var(--bg);
+  color: var(--text);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.icon-library {
+  position: fixed;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Topbar */
+.topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 36px;
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 12px;
+  background: var(--panel);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+  user-select: none;
+}
+
+.topbar-left,
+.topbar-center,
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.top-pill {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text);
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+@media (hover: hover) {
+.top-pill:hover {
+  background: var(--surface);
+  border-color: var(--border);
+}
+}
+
+.top-pill.active {
+  background: var(--accent-soft);
+  border-color: var(--border-strong);
+  color: var(--accent);
+}
+
+/* Clock pinned to the centre of the top bar */
+.topbar-clock {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Área de trabalho principal */
+.desktop {
+  position: fixed;
+  top: 36px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  overflow: hidden;
+}
+
+#framebuffer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.25;
+}
+
+/* Janelas com drag + resize em 8 direções */
+.window {
+  position: absolute;
+  top: 0;
+  left: 0;
+  min-width: 280px;
+  min-height: 180px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  background: var(--panel-solid);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  will-change: transform, width, height;
+}
+
+.window.focused {
+  border-color: var(--border-strong);
+}
+
+.window.maximized {
+  border-radius: 0 !important;
+}
+
+.window-title {
+  height: 38px;
+  min-height: 38px;
+  padding: 0 10px 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+  font-weight: 600;
+  user-select: none;
+  touch-action: none;
+  cursor: grab;
+}
+
+.window-title:active {
+  cursor: grabbing;
+}
+
+.window-title svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  color: var(--accent);
+}
+
+.win-title-text {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.win-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.win-btn {
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (hover: hover) {
+.win-btn:hover {
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+}
+}
+
+@media (hover: hover) {
+.win-btn.close:hover {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #fff;
+}
+}
+
+.window-body {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+}
+
+/* Alças de resize */
+.resize-handle {
+  position: absolute;
+  z-index: 20;
+  touch-action: none;
+}
+/* Handles sit inside the border box: .window clips overflow, so handles
+   placed outside the edge were almost impossible to grab. */
+.resize-n { top: 0; left: 14px; right: 14px; height: 6px; cursor: ns-resize; }
+.resize-s { bottom: 0; left: 14px; right: 14px; height: 8px; cursor: ns-resize; }
+.resize-w { left: 0; top: 14px; bottom: 14px; width: 8px; cursor: ew-resize; }
+.resize-e { right: 0; top: 14px; bottom: 14px; width: 8px; cursor: ew-resize; }
+.resize-nw { top: 0; left: 0; width: 12px; height: 12px; cursor: nwse-resize; }
+.resize-ne { top: 0; right: 0; width: 12px; height: 12px; cursor: nesw-resize; }
+.resize-sw { bottom: 0; left: 0; width: 14px; height: 14px; cursor: nesw-resize; }
+.resize-se { bottom: 0; right: 0; width: 14px; height: 14px; cursor: nwse-resize; }
+
+/* App Launcher overlay */
+.launcher-overlay {
+  position: fixed;
+  inset: 44px 16px 84px 16px;
+  z-index: 850;
+  margin: auto;
+  max-width: 920px;
+  max-height: 78vh;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 20px;
+  background: var(--panel);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow);
+}
+
+.launcher-overlay[hidden] {
+  display: none;
+}
+
+.launcher-search {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+  outline: none;
+}
+
+.launcher-search:focus {
+  border-color: var(--accent);
+}
+
+/* Apps grid (Launchpad / Start menu): icon tile with the name below, in sections */
+#app-grid {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 0 2px 8px;
+}
+.app-section {
+  margin: 10px 4px 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.app-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(86px, 1fr));
+  gap: 6px 4px;
+}
+.app-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 8px 4px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.app-tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.app-tile:active { background: var(--accent-soft); }
+@media (hover: hover) {
+  .app-tile:hover { background: var(--surface); }
+}
+.app-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--accent);
+  overflow: hidden;
+  flex: none;
+}
+.app-icon img { width: 100%; height: 100%; object-fit: cover; }
+.app-name {
+  width: 100%;
+  font-size: 12px;
+  line-height: 1.25;
+  text-align: center;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+}
+.app-empty {
+  grid-column: 1 / -1;
+  margin: 2px 4px 6px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+/* Dock flutuante real */
+.dock-wrap {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 10px;
+  z-index: 920;
+  display: flex;
+  justify-content: center;
+  padding: 0 10px;
+  pointer-events: none;
+}
+
+.dock {
+  pointer-events: auto;
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 18px;
+  background: var(--panel);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.dock::-webkit-scrollbar {
+  display: none;
+}
+
+.dock-item {
+  position: relative;
+  appearance: none;
+  border: 1px solid transparent;
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 12px;
+  min-width: 52px;
+  height: 48px;
+  padding: 4px 10px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 10.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  flex: 0 0 auto;
+  transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+}
+
+@media (hover: hover) {
+.dock-item:hover {
+  transform: translateY(-3px);
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+}
+}
+
+.dock-item.running::after {
+  content: "";
+  position: absolute;
+  bottom: -5px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.dock-item.focused {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* macOS-like dock: icons only, the name in a bubble above, a bounce when an app starts */
+.dock-item span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.dock-item { min-width: 48px; width: 48px; padding: 0; border-radius: 13px; background: transparent; }
+/* InkDOS app icons: the icon is the whole tile, as in the Hub */
+.dock-item svg { width: 44px; height: 44px; }
+.dock-item.focused, .dock-item:hover { background: transparent; border-color: transparent; }
+@media (hover: hover) {
+  .dock-item[data-label]:hover::before {
+    content: attr(data-label);
+    position: absolute;
+    bottom: calc(100% + 10px);
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 4px 10px;
+    border-radius: 8px;
+    background: var(--panel-solid, var(--panel));
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    pointer-events: none;
+    box-shadow: var(--shadow);
+  }
+}
+.dock-item.bounce { animation: dock-bounce .65s ease; }
+@keyframes dock-bounce {
+  0%, 100% { translate: 0 0; }
+  30% { translate: 0 -14px; }
+  55% { translate: 0 0; }
+  75% { translate: 0 -6px; }
+}
+/* magnification (mouse only): size follows --mag, the dock grows upwards */
+.dock-magnify .dock { overflow: visible; align-items: flex-end; height: 62px; padding-bottom: 6px; }
+.dock-magnify .dock-item {
+  --mag: 1;
+  width: calc(48px * var(--mag));
+  min-width: calc(48px * var(--mag));
+  height: calc(48px * var(--mag));
+  transition: width .09s ease-out, min-width .09s ease-out, height .09s ease-out, background .14s ease;
+}
+.dock-magnify .dock-item svg { width: calc(44px * var(--mag)); height: calc(44px * var(--mag)); }
+@media (hover: hover) {
+  .dock-magnify .dock-item:hover { transform: none; }
+}
+
+.dock-sep {
+  width: 1px;
+  height: 28px;
+  background: var(--border);
+  margin: 0 2px;
+  flex: 0 0 auto;
+}
+
+/* Terminal estilo InkShell */
+.terminal-output {
+  flex: 1;
+  padding: 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12.5px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-y: auto;
+  background: rgba(8, 9, 13, 0.88);
+  color: var(--text);
+}
+
+#terminal-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+#terminal-input {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  outline: none;
+}
+
+@media (max-width: 699px) {
+  .window {
+    min-width: 0;
+    min-height: 0;
+  }
+  .resize-handle {
+    display: none;
+  }
+  .launcher-overlay {
+    inset: 42px 8px 74px 8px;
+    max-height: none;
+  }
+}
+/* Semáforos estilo macOS na barra de títulos */
+.mac-lights {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-right: 6px;
+}
+
+.mac-light {
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.22);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 8px;
+  line-height: 1;
+  color: transparent;
+  transition: filter 0.12s ease, color 0.12s ease;
+}
+
+@media (hover: hover) {
+.mac-lights:hover .mac-light {
+  color: rgba(0, 0, 0, 0.72);
+}
+}
+
+.mac-light.close { background: #ff5f57; }
+.mac-light.min   { background: #febc2e; }
+.mac-light.max   { background: #28c840; }
+
+.window:not(.focused) .mac-light {
+  background: rgba(140, 144, 158, 0.38);
+  border-color: transparent;
+}
+
+/* ---- Touch / mobile (E2.3) ---- */
+.lbl-short { display: none; }
+.window-body { touch-action: pan-x pan-y; overscroll-behavior: contain; }
+html, body { overscroll-behavior: none; }
+.is-touch .top-pill,
+.is-touch .dock-item { min-height: 44px; min-width: 44px; }
+.is-touch .mac-light { position: relative; width: 16px; height: 16px; }
+.is-touch .mac-light::after { content: ""; position: absolute; inset: -14px; }
+.is-touch .mac-lights { gap: 22px; margin-right: 14px; }
+@media (max-width: 699px) {
+  .topbar { padding-left: max(8px, env(safe-area-inset-left)); padding-right: max(8px, env(safe-area-inset-right)); gap: 4px; }
+  .lbl-long, .topbar .brand { display: none; }
+  .lbl-short { display: inline; }
+  #clock { font-size: 12px; white-space: nowrap; }
+  .top-pill { padding: 4px 8px; }
+  .dock { gap: 4px; padding: 4px 6px; }
+  .dock-item span { display: none; }
+}
+@media (display-mode: fullscreen), (display-mode: standalone) {
+  .topbar { padding-top: env(safe-area-inset-top); }
+}
+.is-touch .topbar { height: auto; min-height: 52px; padding-top: 4px; padding-bottom: 4px; }
+@media (max-width: 699px) {
+  .kb-open .dock-wrap { display: none; }
+}
+.is-touch .desktop { top: 52px; }
+
+/* Context menu (right click, two-finger tap, long press) */
+html { -webkit-touch-callout: none; }
+input, textarea, [contenteditable="true"] { -webkit-touch-callout: default; }
+.ctx-menu {
+  position: fixed;
+  z-index: 10000;
+  min-width: 190px;
+  max-width: min(280px, calc(100vw - 16px));
+  padding: 5px;
+  display: flex;
+  flex-direction: column;
+  background: var(--panel-solid);
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  font-size: 13px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.ctx-item {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  font: inherit;
+  padding: 7px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.ctx-item:hover:not(:disabled),
+.ctx-item:focus-visible { background: var(--accent-soft); outline: none; }
+.ctx-item:disabled { color: var(--muted); opacity: 0.6; cursor: default; }
+.ctx-item.danger { color: var(--danger); }
+.ctx-sep { height: 1px; margin: 4px 6px; background: var(--border); }
+.is-touch .ctx-item { min-height: 44px; padding: 10px 14px; font-size: 15px; }
+
+/* Touch: no double-tap zoom (and no click delay); light icons always visible
+   because there is no hover. */
+html { touch-action: manipulation; }
+.is-touch .mac-light { color: rgba(0, 0, 0, 0.72); }
+
+/* InkOS menu at the far left of the top bar (like the Apple menu) */
+.inkos-menu-btn { font-weight: 800; letter-spacing: 0.2px; }
+.active-app { font-weight: 600; font-size: 13px; margin-left: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: calc(50vw - 150px); }
+.topbar-right { gap: 10px; }
