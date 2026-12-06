@@ -1,0 +1,31 @@
+/* tslint:disable */
+/* eslint-disable */
+export const memory: WebAssembly.Memory;
+export const __wbg_inkpager_free: (a: number, b: number) => void;
+export const __wbg_inksoc_free: (a: number, b: number) => void;
+export const inkpager_access: (a: number, b: number) => [number, number, number, number];
+export const inkpager_new: (a: number, b: number) => number;
+export const inkpager_release: (a: number, b: number) => void;
+export const inkpager_reset: (a: number) => void;
+export const inkpager_resident_count: (a: number) => number;
+export const inkpager_swap_high_water: (a: number) => number;
+export const inkpager_swapped_count: (a: number) => number;
+export const inksoc_active_ram_bytes: (a: number) => number;
+export const inksoc_active_ram_pages: (a: number) => number;
+export const inksoc_bind_shared_memory: (a: number, b: any) => [number, number];
+export const inksoc_emit_wasi_module: (a: number) => [number, number, number, number];
+export const inksoc_new: (a: number) => [number, number, number];
+export const inksoc_page_size: (a: number) => number;
+export const inksoc_ram_page_offset_64: (a: number, b: number) => [bigint, number, number];
+export const inksoc_swap_bytes: (a: number) => number;
+export const inksoc_swap_pages: (a: number) => number;
+export const inksoc_swap_slot_offset_64: (a: number, b: number) => [bigint, number, number];
+export const inksoc_total_pages: (a: number) => number;
+export const inksoc_total_pool_bytes: (a: number) => number;
+export const inksoc_virt_addr_64: (a: number, b: bigint, c: bigint) => bigint;
+export const inksoc_write_ram_page: (a: number, b: number, c: any) => [number, number, number];
+export const inksoc_write_swap_slot: (a: number, b: number, c: any) => [number, number, number];
+export const __wbindgen_externrefs: WebAssembly.Table;
+export const __externref_table_dealloc: (a: number) => void;
+export const __wbindgen_free: (a: number, b: number, c: number) => void;
+export const __wbindgen_start: () => void;

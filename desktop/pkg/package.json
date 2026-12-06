@@ -1,0 +1,21 @@
+{
+  "name": "inkos",
+  "type": "module",
+  "description": "InkSoC kernel for InkOS, a web operating system on WebAssembly",
+  "version": "0.1.0",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/InkDOSHub/InkOS"
+  },
+  "files": [
+    "inkos_bg.wasm",
+    "inkos.js",
+    "inkos.d.ts"
+  ],
+  "main": "inkos.js",
+  "types": "inkos.d.ts",
+  "sideEffects": [
+    "./snippets/*"
+  ]
+}
