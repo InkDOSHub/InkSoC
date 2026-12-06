@@ -1,10 +1,10 @@
 <p align="center"><img src=".github/icon.svg" width="96" alt="InkSoC icon"></p>
 
-<p align="center"><b>The engine that runs Windows programs in InkOS, on iPad, iPhone and PC: our own x86-64 engine (JIT, WebAssembly) with Wine.</b></p>
+<p align="center"><b>The engine that runs Windows programs in its own desktop, on iPad, iPhone and PC: our own x86-64 engine (JIT, WebAssembly) with Wine.</b></p>
 
-<p align="center"><b><a href="https://inkos-5k7.pages.dev/?open=cmdexe">Open in InkOS</a></b> · part of <a href="https://github.com/InkDOSHub/inkdoshub.github.io">InkDOS Hub</a> · MIT license (Wine: LGPL)</p>
+<p align="center"><b><a href="https://inkdoshub.github.io/InkSoC/desktop/?open=cmdexe">Open InkSoC</a></b> · part of <a href="https://github.com/InkDOSHub/inkdoshub.github.io">InkDOS Hub</a> · MIT license (Wine: LGPL)</p>
 
-<p align="center"><img src=".github/prints/InkSoC-iphone.png" width="26%" alt="WineMine in an InkOS window on iPhone"> <img src=".github/prints/InkSoC-ipad.png" width="70%" alt="Command Prompt and WineMine in InkOS windows"></p>
+<p align="center"><img src=".github/prints/InkSoC-iphone.png" width="26%" alt="WineMine in an desktop window on iPhone"> <img src=".github/prints/InkSoC-ipad.png" width="70%" alt="Command Prompt and WineMine in desktop windows"></p>
 
 # InkSoC
 
@@ -12,8 +12,9 @@ Our own engine to run Windows `.exe` files in the browser, WebKit first (iPhone/
 A Rust engine compiled to WebAssembly runs the x86-64 (and 32-bit, WoW64) code and plays
 the part of the kernel that Wine runs on: Wine's DLLs (in `bin/`) are the rest of Windows.
 
-It has no desktop of its own: [InkOS](https://github.com/InkDOSHub/InkOS) is the desktop.
-In InkOS, **CMD/EXE** opens Command Prompt, an `.exe`, `.msi` or `.lnk` from the Finder runs in
+**The desktop** (windows, dock, Finder, Apps; formerly the separate InkOS repository, merged here on
+2026-12-06) lives in `src/desktop/` and is served at `/InkSoC/desktop/`: it is the InkSoC app screen.
+In the desktop, **CMD/EXE** opens Command Prompt, an `.exe`, `.msi` or `.lnk` from the Finder runs in
 a window of its own that fits the program's window, and installed programs show in Apps under
 "Programas Windows".
 
@@ -25,7 +26,8 @@ repository as `apps/inksoc/`.
 
 | Path | What |
 |---|---|
-| `index.html`, `engine.js` | The engine page: no desktop of its own. InkOS shows it in a window; the program's screen fills it (zoomed to its windows), a console program shows as text. `?run=C:\path.exe` runs a program on drive C:, `?file=1` waits for a file from InkOS, nothing opens Command Prompt (cmd.exe) |
+| `desktop/` (built), `src/desktop/` (source) | The desktop: Rust/WASM window manager, dock, Finder, VFS (OPFS/IndexedDB); `.github/workflows/desktop.yml` builds it on main |
+| `index.html`, `engine.js` | The engine page: the desktop shows it in a window; the program's screen fills it (zoomed to its windows), a console program shows as text. `?run=C:\path.exe` runs a program on drive C:, `?file=1` waits for a file from the desktop, nothing opens Command Prompt (cmd.exe) |
 | `worker.js` | Core 0: loads the engine, runs the program, owns the screen and files |
 | `core.js`, `sharedmem.js`, `swapio.js` | Extra cores on shared memory, and the swap file worker |
 | `gl.js`, `gl-funcs.js` | OpenGL on WebGL 2 (`gl-funcs.js` is generated: do not edit) |
@@ -34,7 +36,7 @@ repository as `apps/inksoc/`.
 | `bin/` | Wine DLLs (`wine/` 64-bit, `wine32/` 32-bit), `system32/` tools such as `cmd.exe`, 7-Zip, WineMine (`winemine.exe`, a quick test) |
 | `src/engine/` | The engine (Rust). Map of the code: `docs/graph/SUMMARY.md` |
 | `src/wine/` | Build of Wine's msvcrt for the engine |
-| `docs/PROTOCOL.md` | The messages between this page and InkOS |
+| `docs/PROTOCOL.md` | The messages between this page and the desktop |
 | `.github/workflows/engine.yml` | Builds both engines on every pull request and publishes them from `main` |
 
 The Linux terminal is [InkShell](https://github.com/InkDOSHub/InkShell): it keeps its own copy of
@@ -99,8 +101,8 @@ Own programs: build with `-D__USE_MINGW_ANSI_STDIO=0` so printf comes from msvcr
 
 ## Tests
 
-The engine page is checked by InkOS's end-to-end tests (`tests/e2e/` in InkOS), which run
-`cmd.exe` and WineMine in InkOS windows.
+The engine page is checked by the desktop end-to-end tests (`src/desktop/tests/e2e/`), which run
+`cmd.exe` and WineMine in desktop windows.
 
 ## Known limits
 
