@@ -6,6 +6,8 @@
 
 <p align="center"><img src=".github/prints/InkSoC-iphone.png" width="26%" alt="WineMine in an desktop window on iPhone"> <img src=".github/prints/InkSoC-ipad.png" width="70%" alt="Command Prompt and WineMine in desktop windows"></p>
 
+> **Closed on 2026-12-14 (owner decision).** InkSoC is no longer developed or listed in InkDOS Hub. The code stays here for reference; the Linux terminal lives on in [InkShell](https://github.com/InkDOSHub/InkShell).
+
 # InkSoC
 
 Our own engine to run Windows `.exe` files in the browser, WebKit first (iPhone/iPad).
